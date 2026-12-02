@@ -1,0 +1,50 @@
+PROJECT 018 — ACTUAL INSTALLED SYNTHETIC HTTP DEMONSTRATION
+Loopback only. UTC timestamps are actual observations, not benchmarks.
+
+GET /health
+HTTP 200
+{"status": "ok"}
+
+POST /documents {"title": "SQLite transactions", "body": "Atomic updates keep documents and indexes consistent.", "tags": [" Backend ", "sqlite", "backend"]}
+HTTP 201
+{"body": "Atomic updates keep documents and indexes consistent.", "created_at": "2026-12-02T07:21:57.435779Z", "id": 1, "tags": ["backend", "sqlite"], "title": "SQLite transactions", "updated_at": "2026-12-02T07:21:57.435779Z"}
+
+GET /search?q=SQLITE%20transactions&tag=backend&limit=1
+HTTP 200
+{"items": [{"excerpt": "Atomic updates keep documents and indexes consistent.", "id": 1, "score": -3.5183443085606774e-06, "title": "SQLite transactions"}], "limit": 1, "offset": 0, "total": 1}
+
+GET /search?q=cafe
+HTTP 200
+{"items": [{"excerpt": "Café notes about bounded upstream requests.", "id": 2, "score": -1.0246575342465753e-06, "title": "Gateway notes"}], "limit": 20, "offset": 0, "total": 1}
+
+PATCH /documents/1 {"title": "Queue processing", "body": "Revised notes about durable queues.", "tags": ["queue"]}
+HTTP 200
+{"body": "Revised notes about durable queues.", "created_at": "2026-12-02T07:21:57.435779Z", "id": 1, "tags": ["queue"], "title": "Queue processing", "updated_at": "2026-12-02T07:21:57.444242Z"}
+
+GET /search?q=sqlite
+HTTP 200
+{"items": [], "limit": 20, "offset": 0, "total": 0}
+
+GET /search?q=durable%20queues&tag=queue
+HTTP 200
+{"items": [{"excerpt": "Revised notes about durable queues.", "id": 1, "score": -2.0560747663551404e-06, "title": "Queue processing"}], "limit": 20, "offset": 0, "total": 1}
+
+GET /search?q=%22durable%20queues%22
+HTTP 422
+{"error": {"code": "invalid_request", "message": "Request validation failed."}}
+
+POST /documents {"title": "Empty example", "body": ""}
+HTTP 422
+{"error": {"code": "invalid_request", "message": "Request validation failed."}}
+
+DELETE /documents/1
+HTTP 204
+(empty body)
+
+GET /search?q=durable
+HTTP 200
+{"items": [], "limit": 20, "offset": 0, "total": 0}
+
+GET /documents/1
+HTTP 404
+{"error": {"code": "not_found", "message": "Document not found."}}
